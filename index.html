@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Scentra — إدارة العطور</title>
+<link rel="stylesheet" href="style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <svg class="splash-logo" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="#3b0764" stroke="#c4a100" stroke-width="2"/>
+      <rect x="36" y="56" width="28" height="22" rx="3" fill="none" stroke="#e0c97f" stroke-width="2"/>
+      <rect x="41" y="48" width="18" height="10" rx="2" fill="none" stroke="#e0c97f" stroke-width="1.8"/>
+      <line x1="50" y1="48" x2="50" y2="28" stroke="#e0c97f" stroke-width="2"/>
+      <ellipse cx="50" cy="24" rx="7" ry="6" fill="none" stroke="#e0c97f" stroke-width="1.8"/>
+      <ellipse cx="43" cy="27" rx="4" ry="3" fill="none" stroke="#e0c97f" stroke-width="1.4"/>
+      <ellipse cx="57" cy="27" rx="4" ry="3" fill="none" stroke="#e0c97f" stroke-width="1.4"/>
+      <path d="M50 42 Q44 37 41 40" fill="none" stroke="#e0c97f" stroke-width="1.4"/>
+      <text x="50" y="88" text-anchor="middle" fill="#e0c97f" font-family="serif" font-size="11" letter-spacing="4">SCENTRA</text>
+    </svg>
+    <div class="splash-title">Scentra</div>
+    <div class="splash-sub">نظام إدارة العطور</div>
+  </div>
+</div>
+
+<!-- TOP HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <svg class="header-logo" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="28" fill="#3b0764" stroke="#c4a100" stroke-width="1.5"/>
+      <rect x="21" y="34" width="18" height="14" rx="2" fill="none" stroke="#e0c97f" stroke-width="1.5"/>
+      <rect x="24" y="28" width="12" height="8" rx="1.5" fill="none" stroke="#e0c97f" stroke-width="1.3"/>
+      <line x1="30" y1="28" x2="30" y2="17" stroke="#e0c97f" stroke-width="1.5"/>
+      <ellipse cx="30" cy="14" rx="5" ry="4" fill="none" stroke="#e0c97f" stroke-width="1.3"/>
+      <text x="30" y="53" text-anchor="middle" fill="#e0c97f" font-family="serif" font-size="7" letter-spacing="2">SCENTRA</text>
+    </svg>
+    <div>
+      <div class="header-title">Scentra</div>
+      <div class="header-sub" id="pageTitle">لوحة التحكم</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn" onclick="exportBackup()" title="حفظ نسخة احتياطية">💾</button>
+    <label class="hbtn" title="استعادة نسخة">
+      📂<input type="file" id="restoreFile" accept=".json" onchange="importBackup(event)" style="display:none">
+    </label>
+  </div>
+</header>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section class="page active" id="page-dashboard">
+    <div class="stats-row">
+      <div class="scard scard-gold">
+        <div class="scard-val" id="s-perfumes">0</div>
+        <div class="scard-lbl">عطور</div>
+      </div>
+      <div class="scard scard-purple">
+        <div class="scard-val" id="s-customers">0</div>
+        <div class="scard-lbl">عملاء</div>
+      </div>
+      <div class="scard scard-blue">
+        <div class="scard-val" id="s-orders">0</div>
+        <div class="scard-lbl">طلبات</div>
+      </div>
+      <div class="scard scard-green">
+        <div class="scard-val" id="s-profit">0</div>
+        <div class="scard-lbl">ربح ج</div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><span>⚠</span> تنبيهات المخزون</div>
+      <div id="d-lowstock"><p class="empty-state">لا توجد تنبيهات 🎉</p></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><span>📋</span> آخر الطلبات</div>
+      <div id="d-recentorders"><p class="empty-state">لا توجد طلبات بعد</p></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><span>📊</span> توزيع العطور</div>
+      <div class="chart-wrap">
+        <canvas id="genderChart" width="150" height="150"></canvas>
+        <div id="pieLegend" class="pie-legend"></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><span>🏆</span> أعلى ربحاً</div>
+      <div id="d-topprofit"><p class="empty-state">لا توجد بيانات</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ INVENTORY ═══ -->
+  <section class="page" id="page-inventory">
+    <div class="page-toolbar">
+      <input class="search-box" id="searchInventory" placeholder="🔍 بحث باسم العطر..." oninput="renderInventory()">
+      <select class="filter-box" id="filterGender" onchange="renderInventory()">
+        <option value="">الكل</option>
+        <option value="حريمي">حريمي</option>
+        <option value="رجالي">رجالي</option>
+        <option value="unisex">يونيسكس</option>
+      </select>
+    </div>
+    <div id="inventoryCards" class="cards-list"></div>
+    <button class="fab" onclick="openInvModal()">+</button>
+  </section>
+
+  <!-- ═══ BOTTLES ═══ -->
+  <section class="page" id="page-bottles">
+    <div class="page-toolbar">
+      <input class="search-box" id="searchBottles" placeholder="🔍 بحث..." oninput="renderBottles()">
+    </div>
+    <div id="bottleCards" class="cards-list"></div>
+    <button class="fab" onclick="openBotModal()">+</button>
+  </section>
+
+  <!-- ═══ CUSTOMERS ═══ -->
+  <section class="page" id="page-customers">
+    <div class="page-toolbar">
+      <input class="search-box" id="searchCustomer" placeholder="🔍 بحث بالاسم أو التليفون..." oninput="renderCustomers()">
+    </div>
+    <div id="customerCards" class="cards-list"></div>
+    <button class="fab" onclick="openCustModal()">+</button>
+  </section>
+
+  <!-- ═══ ORDERS ═══ -->
+  <section class="page" id="page-orders">
+    <div class="page-toolbar">
+      <input class="search-box" id="searchOrders" placeholder="🔍 بحث..." oninput="renderOrders()">
+      <select class="filter-box" id="filterStatus" onchange="renderOrders()">
+        <option value="">الكل</option>
+        <option value="pending">انتظار</option>
+        <option value="done">مكتمل</option>
+        <option value="cancelled">ملغي</option>
+      </select>
+    </div>
+    <div id="orderCards" class="cards-list"></div>
+    <button class="fab" onclick="openOrdModal()">+</button>
+  </section>
+
+  <!-- ═══ REPORTS ═══ -->
+  <section class="page" id="page-reports">
+    <div class="report-btns">
+      <button class="rep-btn" onclick="exportReport()">⬇ تقرير نصي</button>
+      <button class="rep-btn rep-btn-gold" onclick="exportBackup()">💾 نسخة JSON</button>
+    </div>
+    <div class="section-block">
+      <div class="section-head"><span>📦</span> ملخص المخزون</div>
+      <div id="rep-inventory"></div>
+    </div>
+    <div class="section-block">
+      <div class="section-head"><span>💼</span> ملخص المبيعات</div>
+      <div id="rep-sales"></div>
+    </div>
+    <div class="section-block">
+      <div class="section-head"><span>👥</span> ملخص العملاء</div>
+      <div id="rep-customers"></div>
+    </div>
+    <div class="section-block">
+      <div class="section-head"><span>🏆</span> أفضل العطور مبيعاً</div>
+      <div id="rep-top"></div>
+    </div>
+  </section>
+
+</div><!-- end app-body -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-page="dashboard">
+    <span class="bnav-icon">⬡</span>
+    <span class="bnav-label">الرئيسية</span>
+  </button>
+  <button class="bnav-btn" data-page="inventory">
+    <span class="bnav-icon">◈</span>
+    <span class="bnav-label">الخام</span>
+  </button>
+  <button class="bnav-btn" data-page="bottles">
+    <span class="bnav-icon">◉</span>
+    <span class="bnav-label">زجاجات</span>
+  </button>
+  <button class="bnav-btn" data-page="customers">
+    <span class="bnav-icon">◎</span>
+    <span class="bnav-label">عملاء</span>
+  </button>
+  <button class="bnav-btn" data-page="orders">
+    <span class="bnav-icon">◐</span>
+    <span class="bnav-label">طلبات</span>
+  </button>
+  <button class="bnav-btn" data-page="reports">
+    <span class="bnav-icon">◑</span>
+    <span class="bnav-label">تقارير</span>
+  </button>
+</nav>
+
+<!-- MODALS -->
+
+<!-- Inventory Modal -->
+<div class="modal-overlay" id="invModal">
+  <div class="modal-sheet">
+    <div class="modal-bar"></div>
+    <div class="modal-head">
+      <span id="invModalTitle">إضافة عطر</span>
+      <button class="modal-x" onclick="closeModal('invModal')">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <input type="hidden" id="inv-id">
+      <div class="field-group">
+        <label>اسم العطر *</label>
+        <input type="text" id="inv-name" placeholder="مثال: Oud Rose"/>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>النوع</label>
+          <select id="inv-gender">
+            <option value="حريمي">حريمي</option>
+            <option value="رجالي">رجالي</option>
+            <option value="unisex">يونيسكس</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>تاريخ الشراء</label>
+          <input type="date" id="inv-date"/>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>الكمية (جرام) *</label>
+          <input type="number" id="inv-qty" placeholder="500" oninput="calcGramPrice()"/>
+        </div>
+        <div class="field-group">
+          <label>سعر الشراء (ج) *</label>
+          <input type="number" id="inv-price" placeholder="2000" oninput="calcGramPrice()"/>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>المتبقي (جرام)</label>
+          <input type="number" id="inv-remaining" placeholder="تلقائي"/>
+        </div>
+        <div class="field-group field-highlight">
+          <label>سعر الجرام ✦</label>
+          <input type="number" id="inv-gram-price" readonly/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>ملاحظات</label>
+        <input type="text" id="inv-notes" placeholder="أي ملاحظات إضافية"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn-cancel" onclick="closeModal('invModal')">إلغاء</button>
+      <button class="mbtn-save" onclick="saveInventory()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottle Modal -->
+<div class="modal-overlay" id="botModal">
+  <div class="modal-sheet">
+    <div class="modal-bar"></div>
+    <div class="modal-head">
+      <span id="botModalTitle">حساب زجاجة</span>
+      <button class="modal-x" onclick="closeModal('botModal')">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <input type="hidden" id="bot-id">
+      <div class="field-group">
+        <label>العطر *</label>
+        <select id="bot-perfume" onchange="calcBottle()"><option value="">-- اختر --</option></select>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>حجم الزجاجة (مل) *</label>
+          <input type="number" id="bot-size" placeholder="30" oninput="calcBottle()"/>
+        </div>
+        <div class="field-group">
+          <label>نسبة الخام %</label>
+          <input type="number" id="bot-concentration" value="20" oninput="calcBottle()"/>
+        </div>
+      </div>
+      <div class="calc-banner">
+        <span>تكلفة الخام</span><strong id="bot-raw-cost">0.00 ج</strong>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>كحول + مثبت (ج)</label>
+          <input type="number" id="bot-extras" placeholder="15" oninput="calcBottle()"/>
+        </div>
+        <div class="field-group">
+          <label>سعر الزجاجة الفارغة</label>
+          <input type="number" id="bot-bottle-cost" placeholder="20" oninput="calcBottle()"/>
+        </div>
+      </div>
+      <div class="calc-banner calc-total">
+        <span>التكلفة الإجمالية</span><strong id="bot-total-cost">0.00 ج</strong>
+      </div>
+      <div class="field-group">
+        <label>سعر البيع (ج) *</label>
+        <input type="number" id="bot-sell-price" placeholder="250" oninput="calcBottle()"/>
+      </div>
+      <div class="profit-banner">
+        <div><span>الربح</span><strong id="bot-profit">0.00 ج</strong></div>
+        <div><span>الهامش</span><strong id="bot-margin">0%</strong></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn-cancel" onclick="closeModal('botModal')">إلغاء</button>
+      <button class="mbtn-save" onclick="saveBottle()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="custModal">
+  <div class="modal-sheet">
+    <div class="modal-bar"></div>
+    <div class="modal-head">
+      <span id="custModalTitle">إضافة عميل</span>
+      <button class="modal-x" onclick="closeModal('custModal')">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <input type="hidden" id="cust-id">
+      <div class="field-group">
+        <label>الاسم *</label>
+        <input type="text" id="cust-name" placeholder="اسم العميل"/>
+      </div>
+      <div class="field-group">
+        <label>رقم التليفون *</label>
+        <input type="tel" id="cust-phone" placeholder="01XXXXXXXXX"/>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>النوع المفضل</label>
+          <select id="cust-pref-gender">
+            <option value="">غير محدد</option>
+            <option value="حريمي">حريمي</option>
+            <option value="رجالي">رجالي</option>
+            <option value="unisex">يونيسكس</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>العطر المفضل</label>
+          <input type="text" id="cust-fav-perfume" placeholder="اسم العطر"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>العنوان</label>
+        <input type="text" id="cust-address" placeholder="المدينة / الحي"/>
+      </div>
+      <div class="field-group">
+        <label>ملاحظات</label>
+        <input type="text" id="cust-notes" placeholder="أي ملاحظات"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn-cancel" onclick="closeModal('custModal')">إلغاء</button>
+      <button class="mbtn-save" onclick="saveCustomer()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-overlay" id="ordModal">
+  <div class="modal-sheet">
+    <div class="modal-bar"></div>
+    <div class="modal-head">
+      <span id="ordModalTitle">طلب جديد</span>
+      <button class="modal-x" onclick="closeModal('ordModal')">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <input type="hidden" id="ord-id">
+      <div class="field-group">
+        <label>العميل *</label>
+        <select id="ord-customer"><option value="">-- اختر --</option></select>
+      </div>
+      <div class="field-group">
+        <label>العطر / الزجاجة *</label>
+        <select id="ord-perfume" onchange="fillOrderPrice()"><option value="">-- اختر --</option></select>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>الكمية (مل)</label>
+          <input type="number" id="ord-qty" placeholder="30"/>
+        </div>
+        <div class="field-group">
+          <label>سعر البيع (ج) *</label>
+          <input type="number" id="ord-sell-price" placeholder="250" oninput="calcOrderProfit()"/>
+        </div>
+      </div>
+      <div class="profit-banner">
+        <div><span>الربح المتوقع</span><strong id="ord-profit">0.00 ج</strong></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>تاريخ الطلب</label>
+          <input type="date" id="ord-date"/>
+        </div>
+        <div class="field-group">
+          <label>الحالة</label>
+          <select id="ord-status">
+            <option value="pending">قيد الانتظار</option>
+            <option value="done">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>ملاحظات</label>
+        <input type="text" id="ord-notes" placeholder="ملاحظات الطلب"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn-cancel" onclick="closeModal('ordModal')">إلغاء</button>
+      <button class="mbtn-save" onclick="saveOrder()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-sheet modal-sheet-sm">
+    <div class="modal-bar"></div>
+    <div class="modal-head"><span>تأكيد الحذف</span></div>
+    <div class="modal-scroll">
+      <p id="confirmMsg" class="confirm-msg"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn-cancel" onclick="closeModal('confirmModal')">إلغاء</button>
+      <button class="mbtn-danger" id="confirmBtn">حذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
